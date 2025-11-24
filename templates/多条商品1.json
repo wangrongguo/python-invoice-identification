@@ -1,0 +1,130 @@
+{
+  "template_name": "多条商品1",
+  "sample_pdf": "/Users/wangrongguo/Downloads/1116/通行费电子发票及详情1/1/42.75-副本.pdf",
+  "fields": [
+    {
+      "name": "invoice_number",
+      "label": "发票号码",
+      "regex": "发票号码[:：]\\s*(\\w+)",
+      "group_index": 1,
+      "line_number": null,
+      "column_start": null,
+      "column_end": null
+    },
+    {
+      "name": "invoice_date",
+      "label": "开票日期",
+      "regex": "开票日期[:：]\\s*([\\d\\-年月日]+)",
+      "group_index": 1,
+      "line_number": null,
+      "column_start": null,
+      "column_end": null
+    },
+    {
+      "name": "new_field",
+      "label": "名 称",
+      "regex": "名 称[:：]\\s*(\\w+)",
+      "group_index": 1,
+      "line_number": null,
+      "column_start": null,
+      "column_end": null
+    },
+    {
+      "name": "field_1",
+      "label": "车牌号",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 14,
+      "column_start": 2,
+      "column_end": 2
+    },
+    {
+      "name": "field_2",
+      "label": "类型",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 14,
+      "column_start": 3,
+      "column_end": 3
+    },
+    {
+      "name": "field_3",
+      "label": "通行日期起",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 14,
+      "column_start": 4,
+      "column_end": 4
+    },
+    {
+      "name": "field_4",
+      "label": "金额",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 14,
+      "column_start": 6,
+      "column_end": 6
+    },
+    {
+      "name": "field_5",
+      "label": "税率",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 14,
+      "column_start": 7,
+      "column_end": 7
+    }
+  ],
+  "mappings": [
+    {
+      "column_name": "发票号码",
+      "source_field": "invoice_number",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "开票日期",
+      "source_field": "invoice_date",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "名称",
+      "source_field": "new_field",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "车牌号",
+      "source_field": "field_1",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "类型",
+      "source_field": "field_2",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "通行日期起",
+      "source_field": "field_3",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "金额",
+      "source_field": "field_4",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "税率",
+      "source_field": "field_5",
+      "constant_value": null,
+      "detail_column_index": null
+    }
+  ],
+  "line_items_start_label": "项目名称",
+  "line_items_end_label": "合"
+}
