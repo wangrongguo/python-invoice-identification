@@ -29,6 +29,10 @@ class FieldConfig(BaseModel):
         ge=1,
         description="按行取值时的结束列（从 1 开始，含当前列）",
     )
+    is_detail_field: bool = Field(
+        default=False,
+        description="是否为明细字段（随明细循环，按行递增同列范围取值）",
+    )
 
     @model_validator(mode="after")
     def _validate_strategy(self) -> "FieldConfig":
@@ -49,6 +53,9 @@ class FieldConfig(BaseModel):
             and self.column_end < self.column_start
         ):
             msg = "列终止值必须大于等于列起始值"
+            raise ValueError(msg)
+        if self.is_detail_field and self.line_number is None:
+            msg = "明细字段必须设置首行的行号"
             raise ValueError(msg)
         return self
 
@@ -136,7 +143,12 @@ class InvoiceTemplate(BaseModel):
                 row[mapping.column_name] = ""
         return row
 
-    def map_to_excel_rows(self, data: dict[str, str], line_items: list[list[str]] | None) -> list[dict[str, str]]:
+    def map_to_excel_rows(
+        self,
+        data: dict[str, str],
+        line_items: list[list[str]] | None,
+        content_lines: list[str] | None = None,
+    ) -> list[dict[str, str]]:
         if not line_items:
             return [self.map_to_excel_row(data)]
         rows: list[dict[str, str]] = []
@@ -152,8 +164,51 @@ class InvoiceTemplate(BaseModel):
                     except ValueError:
                         idx = -1
                     r[mapping.column_name] = segs[idx].strip() if 0 <= idx < len(segs) else ""
-                elif mapping.source_field and mapping.source_field in data:
-                    r[mapping.column_name] = data.get(mapping.source_field, "")
+                elif mapping.source_field:
+                    # 若来源是普通字段名，尝试支持明细字段按行递增取值
+                    fld = next((f for f in self.fields if f.name == mapping.source_field), None)
+                    if fld and fld.is_detail_field and content_lines is not None and fld.line_number is not None:
+                        # 当前明细行的索引
+                        detail_index = len(rows)
+                        actual_line = fld.line_number + detail_index
+                        line_idx = actual_line - 1
+                        if 0 <= line_idx < len(content_lines):
+                            line_text = content_lines[line_idx]
+                            if fld.column_start is None:
+                                r[mapping.column_name] = line_text.strip()
+                            else:
+                                # 按列范围截取（与解析器一致的规则）
+                                import re as _re
+                                # 优先尝试冒号分列，否则按空白分列
+                                colon_index = -1
+                                for ch in (":", "："):
+                                    idx = line_text.find(ch)
+                                    if idx != -1:
+                                        colon_index = idx if colon_index == -1 else min(colon_index, idx)
+                                if colon_index != -1:
+                                    left = line_text[:colon_index].strip()
+                                    right = line_text[colon_index + 1 :].strip()
+                                    segments = [left, right] if left or right else []
+                                else:
+                                    segments = [p for p in _re.split(r"[\t \u3000]+", line_text.strip()) if p]
+                                if not segments:
+                                    r[mapping.column_name] = ""
+                                else:
+                                    start_seg = max((fld.column_start or 1) - 1, 0)
+                                    if start_seg >= len(segments):
+                                        r[mapping.column_name] = ""
+                                    elif fld.column_end is None:
+                                        r[mapping.column_name] = segments[start_seg].strip()
+                                    else:
+                                        end_seg = min(fld.column_end, len(segments))
+                                        if end_seg <= (fld.column_start or 1):
+                                            r[mapping.column_name] = segments[start_seg].strip()
+                                        else:
+                                            r[mapping.column_name] = " ".join(s.strip() for s in segments[start_seg:end_seg]).strip()
+                        else:
+                            r[mapping.column_name] = ""
+                    else:
+                        r[mapping.column_name] = data.get(mapping.source_field, "")
                 elif mapping.constant_value is not None:
                     r[mapping.column_name] = mapping.constant_value
                 else:

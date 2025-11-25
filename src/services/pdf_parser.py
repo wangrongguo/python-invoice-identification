@@ -32,10 +32,49 @@ class InvoiceParser:
             raise FileNotFoundError(f"PDF 文件不存在：{pdf_path}")
         content = self.extract_text(pdf_path)
         lines = content.splitlines()
-        base = self._match_fields(content, lines)
         li = None
+        detail_start_line_1based = None
         if self._template.line_items_start_label and self._template.line_items_end_label:
             li = self._extract_line_items(content, self._template.line_items_start_label, self._template.line_items_end_label)
+            rows = InvoiceParser.split_content_to_columns(content)
+            for i, cols in enumerate(rows):
+                if cols and cols[0].strip() == self._template.line_items_start_label.strip():
+                    detail_start_line_1based = i + 2
+                    break
+        base: dict[str, str] = {}
+        for field in self._template.fields:
+            regex_error: PdfParseError | None = None
+            if field.regex:
+                try:
+                    pattern = re.compile(field.regex, re.MULTILINE)
+                    match = pattern.search(content)
+                    if match is None:
+                        raise PdfParseError(f"未匹配到字段：{field.name}")
+                    base[field.name] = match.group(field.group_index).strip()
+                    continue
+                except IndexError as exc:
+                    raise PdfParseError(f"正则捕获组序号无效：{field.name}") from exc
+                except PdfParseError as exc:
+                    regex_error = exc
+                    if field.line_number is None:
+                        raise
+            if field.line_number is not None:
+                adjusted_ln = field.line_number
+                if (
+                    not field.is_detail_field
+                    and li is not None
+                    and len(li) > 1
+                    and detail_start_line_1based is not None
+                    and adjusted_ln > detail_start_line_1based
+                ):
+                    adjusted_ln = adjusted_ln + (len(li) - 1)
+                data_field = FieldConfig(**field.model_dump())
+                data_field.line_number = adjusted_ln
+                base[field.name] = InvoiceParser._extract_by_line(lines, data_field)
+                continue
+            if regex_error:
+                raise regex_error
+            raise PdfParseError(f"字段未配置有效的抽取方式：{field.name}")
         return base, li
 
     @staticmethod

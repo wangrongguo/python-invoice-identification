@@ -1,6 +1,6 @@
 {
   "template_name": "多条商品1",
-  "sample_pdf": "/Users/wangrongguo/Downloads/1116/通行费电子发票及详情1/1/42.75-副本.pdf",
+  "sample_pdf": "/Users/wangrongguo/Downloads/1116/通行费电子发票及详情1/1/aa_￥42.75_bb cc_甘肃省公路航空旅游投资集团有限公司高速公路运营管理分公司 汇总开具_dd.pdf",
   "fields": [
     {
       "name": "invoice_number",
@@ -9,7 +9,8 @@
       "group_index": 1,
       "line_number": null,
       "column_start": null,
-      "column_end": null
+      "column_end": null,
+      "is_detail_field": false
     },
     {
       "name": "invoice_date",
@@ -18,7 +19,8 @@
       "group_index": 1,
       "line_number": null,
       "column_start": null,
-      "column_end": null
+      "column_end": null,
+      "is_detail_field": false
     },
     {
       "name": "new_field",
@@ -27,7 +29,8 @@
       "group_index": 1,
       "line_number": null,
       "column_start": null,
-      "column_end": null
+      "column_end": null,
+      "is_detail_field": false
     },
     {
       "name": "field_1",
@@ -36,7 +39,8 @@
       "group_index": 1,
       "line_number": 14,
       "column_start": 2,
-      "column_end": 2
+      "column_end": 2,
+      "is_detail_field": true
     },
     {
       "name": "field_2",
@@ -45,7 +49,8 @@
       "group_index": 1,
       "line_number": 14,
       "column_start": 3,
-      "column_end": 3
+      "column_end": 3,
+      "is_detail_field": true
     },
     {
       "name": "field_3",
@@ -54,7 +59,8 @@
       "group_index": 1,
       "line_number": 14,
       "column_start": 4,
-      "column_end": 4
+      "column_end": 4,
+      "is_detail_field": true
     },
     {
       "name": "field_4",
@@ -63,7 +69,8 @@
       "group_index": 1,
       "line_number": 14,
       "column_start": 6,
-      "column_end": 6
+      "column_end": 6,
+      "is_detail_field": true
     },
     {
       "name": "field_5",
@@ -72,7 +79,28 @@
       "group_index": 1,
       "line_number": 14,
       "column_start": 7,
-      "column_end": 7
+      "column_end": 7,
+      "is_detail_field": true
+    },
+    {
+      "name": "field_6",
+      "label": "项目名称",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 14,
+      "column_start": 1,
+      "column_end": 1,
+      "is_detail_field": true
+    },
+    {
+      "name": "field_7",
+      "label": "价税合计",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 16,
+      "column_start": 4,
+      "column_end": null,
+      "is_detail_field": false
     }
   ],
   "mappings": [
@@ -121,6 +149,18 @@
     {
       "column_name": "税率",
       "source_field": "field_5",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "项目名称",
+      "source_field": "field_6",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "价税合计",
+      "source_field": "field_7",
       "constant_value": null,
       "detail_column_index": null
     }

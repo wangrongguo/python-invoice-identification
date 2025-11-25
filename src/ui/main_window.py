@@ -33,6 +33,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self._init_ui()
         self._sync_field_table()
         self._populate_mapping_table()
+        self._refresh_mapping_field_options()
         self._refresh_template_combo()
 
     def _init_ui(self) -> None:
@@ -141,12 +142,12 @@ class MainWindow(QtWidgets.QMainWindow):
         layout = QtWidgets.QVBoxLayout()
         card.setLayout(layout)
         self.fields_table = QtWidgets.QTableWidget()
-        self.fields_table.setColumnCount(7)
+        self.fields_table.setColumnCount(8)
         self.fields_table.setHorizontalHeaderLabels(
-            ["字段名称", "定位标签", "正则表达式", "行号", "列起", "列止", "操作"],
+            ["字段名称", "定位标签", "正则表达式", "行号", "列起", "列止", "明细字段", "操作"],
         )
         self.fields_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-        self.fields_table.setColumnWidth(6, 80)
+        self.fields_table.setColumnWidth(7, 80)
         self.fields_table.setColumnWidth(3, 70)
         self.fields_table.setColumnWidth(4, 70)
         self.fields_table.setColumnWidth(5, 70)
@@ -658,10 +659,13 @@ class MainWindow(QtWidgets.QMainWindow):
             5,
             QtWidgets.QTableWidgetItem(str(field.column_end) if field and field.column_end else ""),
         )
+        detail_checkbox = QtWidgets.QCheckBox("是")
+        detail_checkbox.setChecked(bool(field.is_detail_field) if field else False)
+        self.fields_table.setCellWidget(row, 6, detail_checkbox)
         delete_btn = QtWidgets.QPushButton("删除")
         self._apply_text_button(delete_btn)
         delete_btn.clicked.connect(self._on_delete_field_row)  # type: ignore[arg-type]
-        self.fields_table.setCellWidget(row, 6, delete_btn)
+        self.fields_table.setCellWidget(row, 7, delete_btn)
 
     def _on_delete_field_row(self) -> None:
         """删除字段配置行。"""
@@ -693,6 +697,8 @@ class MainWindow(QtWidgets.QMainWindow):
         for field in self._template.fields:
             display = field.label or field.name
             combo.addItem(display, field.name)
+        for idx in range(1, 21):
+            combo.addItem(f"明细列{idx}", f"__detail_col_{idx}")
         if mapping and mapping.source_field:
             idx = combo.findData(mapping.source_field)
             if idx >= 0:
@@ -973,7 +979,9 @@ class MainWindow(QtWidgets.QMainWindow):
         for index, pdf_path in enumerate(pdf_files, start=1):
             try:
                 raw, line_items = parser.parse_pdf_with_line_items(pdf_path)
-                mapped_rows.extend(template.map_to_excel_rows(raw, line_items))
+                full_text = InvoiceParser.extract_text(pdf_path)
+                lines = full_text.splitlines()
+                mapped_rows.extend(template.map_to_excel_rows(raw, line_items, lines))
                 self._append_batch_status(f"[成功] {pdf_path.name}")
             except (PdfParseError, FileNotFoundError) as exc:
                 self._append_batch_status(f"[失败] {pdf_path.name} -> {exc}")
@@ -1062,6 +1070,10 @@ class MainWindow(QtWidgets.QMainWindow):
                 raise ValueError(f"第 {row + 1} 行：{exc}") from exc
             if not regex_value and line_number is None:
                 continue
+            detail_flag = False
+            cell_widget = self.fields_table.cellWidget(row, 6)
+            if isinstance(cell_widget, QtWidgets.QCheckBox):
+                detail_flag = cell_widget.isChecked()
             try:
                 fields.append(
                     FieldConfig(
@@ -1071,6 +1083,7 @@ class MainWindow(QtWidgets.QMainWindow):
                         line_number=line_number,
                         column_start=column_start,
                         column_end=column_end,
+                        is_detail_field=detail_flag,
                     )
                 )
             except ValueError as exc:
