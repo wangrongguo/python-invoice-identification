@@ -23,16 +23,6 @@
       "is_detail_field": false
     },
     {
-      "name": "new_field",
-      "label": "名 称",
-      "regex": "名 称[:：]\\s*(\\w+)",
-      "group_index": 1,
-      "line_number": null,
-      "column_start": null,
-      "column_end": null,
-      "is_detail_field": false
-    },
-    {
       "name": "field_1",
       "label": "车牌号",
       "regex": null,
@@ -101,6 +91,26 @@
       "column_start": 4,
       "column_end": null,
       "is_detail_field": false
+    },
+    {
+      "name": "field_8",
+      "label": "名 称",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 6,
+      "column_start": 2,
+      "column_end": null,
+      "is_detail_field": false
+    },
+    {
+      "name": "field_9",
+      "label": "开户行及账号",
+      "regex": null,
+      "group_index": 1,
+      "line_number": 23,
+      "column_start": 2,
+      "column_end": null,
+      "is_detail_field": false
     }
   ],
   "mappings": [
@@ -118,7 +128,7 @@
     },
     {
       "column_name": "名称",
-      "source_field": "new_field",
+      "source_field": "field_8",
       "constant_value": null,
       "detail_column_index": null
     },
@@ -161,6 +171,12 @@
     {
       "column_name": "价税合计",
       "source_field": "field_7",
+      "constant_value": null,
+      "detail_column_index": null
+    },
+    {
+      "column_name": "开户行及账号",
+      "source_field": "field_9",
       "constant_value": null,
       "detail_column_index": null
     }

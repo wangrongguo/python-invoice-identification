@@ -674,7 +674,7 @@ class MainWindow(QtWidgets.QMainWindow):
         if not isinstance(sender, QtWidgets.QPushButton):
             return
         for row in range(self.fields_table.rowCount()):
-            if self.fields_table.cellWidget(row, 6) is sender:
+            if self.fields_table.cellWidget(row, 7) is sender or self.fields_table.cellWidget(row, 6) is sender:
                 self.fields_table.removeRow(row)
                 break
 
